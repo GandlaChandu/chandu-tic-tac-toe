@@ -19,7 +19,7 @@ chandu-tic-tac-toe/
 ├── index.html   # Markup
 ├── style.css    # Styles
 ├── script.js    # Game logic
-└── README.md
+├── README.md
 ```
 
 ## Run locally
@@ -31,3 +31,31 @@ python3 -m http.server 8080
 ```
 
 Then open http://localhost:8080 in your browser.
+
+## Deploy to AWS EC2
+
+`deploy/userdata.sh` installs the app on an Ubuntu EC2 instance: it clones this repo
+into `/opt/chandu-tic-tac-toe` and runs it as a systemd service on port 8080.
+
+```bash
+export AWS_DEFAULT_REGION=us-east-1
+AMI=$(aws ssm get-parameters \
+  --names /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id \
+  --query 'Parameters[0].Value' --output text)
+
+aws ec2 create-key-pair --key-name chandu-ttt-key \
+  --query KeyMaterial --output text > chandu-ttt-key.pem && chmod 400 chandu-ttt-key.pem
+
+SG=$(aws ec2 create-security-group --group-name chandu-ttt-sg \
+  --description "chandu-tic-tac-toe SSH and app" --query GroupId --output text)
+aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port 22 --cidr 0.0.0.0/0
+aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port 8080 --cidr 0.0.0.0/0
+
+aws ec2 run-instances --image-id $AMI --instance-type t3.micro \
+  --key-name chandu-ttt-key --security-group-ids $SG \
+  --user-data file://deploy/userdata.sh \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=chandu-tic-tac-toe}]'
+```
+
+Once the instance is running, open `http://<public-ip>:8080`, or SSH in with
+`ssh -i chandu-ttt-key.pem ubuntu@<public-ip>`.
