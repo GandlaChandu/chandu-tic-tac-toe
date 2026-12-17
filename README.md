@@ -20,6 +20,8 @@ chandu-tic-tac-toe/
 ├── style.css    # Styles
 ├── script.js    # Game logic
 ├── README.md
+└── deploy/
+    └── userdata.sh  # EC2 user-data deploy script
 ```
 
 ## Run locally
