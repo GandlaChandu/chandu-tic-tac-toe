@@ -1,0 +1,192 @@
+:root {
+  --bg-1: #1e1b4b;
+  --bg-2: #312e81;
+  --card: rgba(255, 255, 255, 0.08);
+  --card-border: rgba(255, 255, 255, 0.15);
+  --text: #f8fafc;
+  --muted: #c7d2fe;
+  --x: #f472b6;
+  --o: #38bdf8;
+  --win: #facc15;
+  --cell-size: min(calc((100vw - 6rem - 20px) / 3), 120px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at top left, var(--bg-2), var(--bg-1) 70%);
+}
+
+.app {
+  width: 100%;
+  max-width: 460px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.title {
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  margin-bottom: 1.5rem;
+}
+
+.title span {
+  background: linear-gradient(90deg, var(--x), var(--o));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.scoreboard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.5rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid transparent;
+  transition: border-color 0.25s, transform 0.25s;
+}
+
+.score .label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.score .value {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.score-x .value { color: var(--x); }
+.score-o .value { color: var(--o); }
+
+.score-x.active { border-color: var(--x); transform: translateY(-3px); }
+.score-o.active { border-color: var(--o); transform: translateY(-3px); }
+
+.status {
+  min-height: 1.6rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+}
+
+.status.win { color: var(--win); }
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell-size));
+  grid-template-rows: repeat(3, var(--cell-size));
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.cell {
+  font-size: calc(var(--cell-size) * 0.55);
+  font-weight: 800;
+  border: none;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.cell:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.04);
+}
+
+.cell:focus-visible {
+  outline: 3px solid var(--muted);
+  outline-offset: 2px;
+}
+
+.cell:disabled { cursor: not-allowed; }
+
+.cell.x { color: var(--x); }
+.cell.o { color: var(--o); }
+
+.cell.placed { animation: pop 0.25s ease-out; }
+
+.cell.winner {
+  background: var(--win);
+  color: #1e1b4b;
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+
+.controls {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  flex: 1 1 140px;
+  padding: 0.8rem 1.2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.2s;
+}
+
+.btn:hover { transform: translateY(-2px); opacity: 0.92; }
+.btn:active { transform: translateY(0); }
+
+.btn-primary {
+  background: linear-gradient(90deg, var(--x), var(--o));
+  color: #fff;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--card-border);
+}
+
+@keyframes pop {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+
+@media (max-width: 420px) {
+  body { padding: 1rem; }
+  .app { padding: 1.5rem 1rem; }
+  .scoreboard { gap: 0.5rem; }
+  .score .label { font-size: 0.7rem; letter-spacing: 0.5px; white-space: nowrap; }
+}
