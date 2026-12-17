@@ -1,0 +1,8 @@
+region        = "us-east-1"
+project       = "chandu-tic-tac-toe"
+instance_type = "t3.micro"
+key_name      = "chandu-ttt-key"
+
+# Restrict SSH to your own IP in real use, e.g. ["203.0.113.10/32"]
+ssh_cidr_blocks  = ["0.0.0.0/0"]
+http_cidr_blocks = ["0.0.0.0/0"]

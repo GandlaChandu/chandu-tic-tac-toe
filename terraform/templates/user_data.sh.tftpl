@@ -1,0 +1,14 @@
+#!/bin/bash
+# Installs Docker, builds the app image from the repo, and runs it on port ${app_port}.
+set -euxo pipefail
+
+apt-get update -y
+apt-get install -y docker.io git
+systemctl enable --now docker
+
+rm -rf /opt/chandu-tic-tac-toe
+git clone --depth 1 ${repo_url} /opt/chandu-tic-tac-toe
+
+docker build -t chandu-tic-tac-toe:latest /opt/chandu-tic-tac-toe
+docker rm -f chandu-ttt || true
+docker run -d --name chandu-ttt --restart unless-stopped -p ${app_port}:8080 chandu-tic-tac-toe:latest
