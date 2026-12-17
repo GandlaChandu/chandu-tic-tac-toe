@@ -20,6 +20,7 @@ chandu-tic-tac-toe/
 ├── style.css    # Styles
 ├── script.js    # Game logic
 ├── README.md
+├── Dockerfile   # nginx:alpine image
 └── deploy/
     └── userdata.sh  # EC2 user-data deploy script
 ```
@@ -33,6 +34,21 @@ python3 -m http.server 8080
 ```
 
 Then open http://localhost:8080 in your browser.
+
+## Run with Docker
+
+The `Dockerfile` serves the app with `nginx:alpine` as the non-root `nginx` user on container port 8080.
+
+```bash
+docker build -t chandu-tic-tac-toe .
+docker run -d --name chandu-ttt -p 8081:8080 chandu-tic-tac-toe
+```
+
+Then open http://localhost:8081. Scan the image with Trivy:
+
+```bash
+trivy image chandu-tic-tac-toe
+```
 
 ## Deploy to AWS EC2
 
